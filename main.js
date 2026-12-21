@@ -285,8 +285,13 @@ ipcMain.handle('set-option', (event, name, enabled) => {
 
 ipcMain.handle('open-project-page', () => shell.openExternal(PROJECT_URL));
 
-// Opens a folder in the platform file manager; returns an error string or '' on success
-ipcMain.handle('open-folder', async (event, folderPath) => {
+// Shows the downloaded file or folder selected in the platform file manager, or just opens the
+// download folder if it isn't there (yet). Returns an error string or '' on success.
+ipcMain.handle('open-folder', async (event, folderPath, itemPath) => {
+  if (itemPath && fs.existsSync(itemPath)) {
+    shell.showItemInFolder(path.normalize(itemPath));
+    return '';
+  }
   if (!folderPath) return 'No path';
   return shell.openPath(folderPath);
 });

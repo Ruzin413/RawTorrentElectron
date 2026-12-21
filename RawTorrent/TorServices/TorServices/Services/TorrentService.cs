@@ -198,6 +198,9 @@ public class TorrentService
 
         foreach (var t in activeList)
         {
+            // Same sanitized name the files were written under
+            t.DataPath = Path.Combine(AppPaths.ResolveOutputDir(t.OutputDir), TorrentMetadata.CleanupPath(t.Name));
+
             if (!Seeds.IsSeeding(t.Id, out var rate, out var uploaded, out var peers)) continue;
             t.Seeding = true;
             t.UploadSpeed = rate;

@@ -550,7 +550,7 @@ function updateDetails() {
 }
 
 detail('toggle').addEventListener('click', (e) => setRunning(selectedTorrentId, e.currentTarget.dataset.action === 'resume'));
-detail('folder').addEventListener('click', () => openFolder(allTorrents.find(t => t.id === selectedTorrentId)?.outputDir));
+detail('folder').addEventListener('click', () => openFolder(allTorrents.find(t => t.id === selectedTorrentId)));
 detail('remove').addEventListener('click', () => confirmRemove(selectedTorrentId, false));
 
 // ─── Actions ───
@@ -578,9 +578,9 @@ function confirmRemove(id, deleteData) {
     }
 }
 
-async function openFolder(path) {
-    if (!path) return;
-    const error = await ipcRenderer.invoke('open-folder', path);
+async function openFolder(torrent) {
+    if (!torrent?.outputDir) return;
+    const error = await ipcRenderer.invoke('open-folder', torrent.outputDir, torrent.dataPath);
     if (error) showToast("Couldn't open the folder. It may have been moved.", 'error');
 }
 
@@ -662,8 +662,7 @@ contextMenu.addEventListener('click', (e) => {
             setRunning(id, action === 'resume');
             break;
         case 'open-folder': {
-            const t = allTorrents.find(t => t.id === id);
-            if (t) openFolder(t.outputDir);
+            openFolder(allTorrents.find(t => t.id === id));
             break;
         }
         case 'remove':
