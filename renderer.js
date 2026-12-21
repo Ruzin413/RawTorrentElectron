@@ -173,8 +173,8 @@ document.getElementById('project-link').addEventListener('click', () => {
     ipcRenderer.invoke('open-project-page');
 });
 
-// ─── Engine Options (seeding, bufferbloat control) ───
-// Each switch appears in the sidebar and in the settings. The text is what the sidebar shows while it is on.
+// ─── Options (seeding, bufferbloat control, run in background) ───
+// These are handled by the engine. The text is what their switch in the sidebar shows while it is on.
 const OPTIONS = {
     seeding: status => status.uploadBytesPerSecond > 0 ? `On, ↑ ${formatSpeed(status.uploadBytesPerSecond)}`
         : status.torrents > 0 ? `On, sharing ${status.torrents}`
@@ -183,7 +183,7 @@ const OPTIONS = {
         : status.latencyMs ? `On, ${Math.round(status.latencyMs)} ms latency`
         : 'On'
 };
-const optionOn = { seeding: false, bufferbloat: false };
+const optionOn = { seeding: false, bufferbloat: false, background: false };
 
 function renderOption(name, status) {
     document.querySelectorAll(`[data-option="${name}"]`).forEach(el => {
@@ -197,12 +197,14 @@ async function setOption(name, enabled) {
     optionOn[name] = enabled;
     renderOption(name);
     try {
-        const res = await fetch(`${API_ROOT}/network/${name}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ enabled })
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        if (name in OPTIONS) {
+            const res = await fetch(`${API_ROOT}/network/${name}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ enabled })
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        }
         await ipcRenderer.invoke('set-option', name, enabled);
     } catch (error) {
         console.error(`Could not switch ${name}:`, error);
@@ -225,7 +227,7 @@ async function refreshOptions() {
 document.querySelectorAll('[data-option]').forEach(el =>
     el.addEventListener('click', () => setOption(el.dataset.option, !optionOn[el.dataset.option])));
 ipcRenderer.invoke('get-settings').then(settings => {
-    for (const name of Object.keys(OPTIONS)) {
+    for (const name of Object.keys(optionOn)) {
         optionOn[name] = settings[name];
         renderOption(name);
     }

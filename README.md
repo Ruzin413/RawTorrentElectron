@@ -8,6 +8,7 @@
 - **Asynchronous Architecture**: Decoupled backend and frontend ensures the UI never flickers or freezes, even during heavy file I/O or multi-gigabit downloads.
 - **Context-Menu Management**: Clean, distraction-free layout using right-click context menus for advanced management (Stop, Resume, Open Folder, Delete with Data).
 - **Seeding**: Optional, off by default. Shares finished torrents, and shows a graph of what you uploaded plus a history of who downloaded from you and which pieces they took. The history stays on your computer.
+- **Run in Background**: Optional. Closing the window keeps downloads and seeding going from the tray.
 - **Bufferbloat Control**: An optional switch that keeps games, calls and browsing responsive. While it is on, the engine watches your latency (by pinging `1.1.1.1`) and slows down as soon as downloads or seeding cause lag.
 - **17 Themes**: Light, Dark, Nord, Dracula, Tokyo Night, Gruvbox and more, or follow the system. Text contrast is checked on every build.
 - **Persistent Progress**: Remembers every download state using a lightweight CSV data store.

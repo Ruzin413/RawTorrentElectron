@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, dialog, shell, nativeTheme } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, nativeTheme, nativeImage, Menu, Notification, Tray } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const net = require('net');
@@ -6,6 +6,7 @@ const { spawn } = require('child_process');
 const { isThemeSetting, resolveTheme } = require('./themes');
 
 let mainWindow;
+let tray = null;
 let backendProcess;
 let backendPort = 5000;
 let backendRestarts = 0;
@@ -19,8 +20,7 @@ if (!gotTheLock) {
 } else {
   app.on('second-instance', (event, commandLine) => {
     if (mainWindow) {
-      if (mainWindow.isMinimized()) mainWindow.restore();
-      mainWindow.focus();
+      showWindow();
       const magnet = commandLine.find(arg => arg.startsWith('magnet:'));
       if (magnet) sendMagnetUri(magnet);
     }
@@ -80,6 +80,51 @@ function updateWindowTheme() {
 
 nativeTheme.on('updated', updateWindowTheme);
 
+// ─── Run in background ───
+// With this on, closing the window only hides it; downloads and seeding go on until Quit in the tray menu.
+function showWindow() {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  if (mainWindow.isMinimized()) mainWindow.restore();
+  mainWindow.show();
+  mainWindow.focus();
+}
+
+function updateTray() {
+  const enabled = Boolean(readSettings().background);
+  if (!enabled && tray) {
+    tray.destroy();
+    tray = null;
+  }
+  if (!enabled || tray) return;
+
+  try {
+    const icon = nativeImage.createFromPath(path.join(__dirname, 'build/icons/16x16.png'));
+    icon.addRepresentation({ scaleFactor: 2, buffer: fs.readFileSync(path.join(__dirname, 'build/icons/32x32.png')) });
+    tray = new Tray(icon);
+    tray.setToolTip('RawTorrent');
+    tray.setContextMenu(Menu.buildFromTemplate([
+      { label: 'Open RawTorrent', click: showWindow },
+      { type: 'separator' },
+      { label: 'Quit', click: () => app.quit() }
+    ]));
+    tray.on('click', showWindow);
+  } catch (err) {
+    // Some Linux desktops have no tray; starting RawTorrent again brings the window back there
+    console.error('Could not create the tray icon:', err);
+  }
+}
+
+function hideToBackground() {
+  mainWindow.hide();
+  const settings = readSettings();
+  if (settings.backgroundNoticeShown) return;
+  writeSettings({ ...settings, backgroundNoticeShown: true });
+  const title = 'RawTorrent is still running';
+  const text = 'Downloads and seeding continue. To stop, right-click the RawTorrent icon next to the clock and choose Quit.';
+  if (process.platform === 'win32') tray?.displayBalloon({ title, content: text });
+  else if (Notification.isSupported()) new Notification({ title, body: text }).show();
+}
+
 function createWindow() {
   const { colors } = currentTheme();
   // Linux window managers don't render the titlebar overlay controls, so keep the native frame there
@@ -107,6 +152,12 @@ function createWindow() {
       sandbox: false
     },
     ...titleBarOptions
+  });
+
+  mainWindow.on('close', (event) => {
+    if (isQuitting || !readSettings().background) return;
+    event.preventDefault();
+    hideToBackground();
   });
 
   loadApp();
@@ -216,6 +267,7 @@ function startBackend() {
 
 function sendMagnetUri(uri) {
   if (mainWindow) {
+    showWindow();
     mainWindow.webContents.send('magnet-uri', { uri, defaultDir: app.getPath('downloads') });
   }
 }
@@ -234,6 +286,7 @@ app.whenReady().then(async () => {
   backendPort = await findFreePort(5000);
   startBackend();
   createWindow();
+  updateTray();
 
   const magnetUri = process.argv.find(arg => arg.startsWith('magnet:'));
   if (magnetUri) {
@@ -267,6 +320,7 @@ ipcMain.handle('get-settings', () => ({
   theme: themeSetting(),
   bufferbloat: Boolean(readSettings().bufferbloat),
   seeding: Boolean(readSettings().seeding),
+  background: Boolean(readSettings().background),
   version: app.getVersion()
 }));
 
@@ -279,8 +333,9 @@ ipcMain.handle('set-theme', (event, theme) => {
 
 // Remembers the choice; the renderer switches the running backend, startBackend() covers the next start
 ipcMain.handle('set-option', (event, name, enabled) => {
-  if (!['seeding', 'bufferbloat'].includes(name)) return;
+  if (!['seeding', 'bufferbloat', 'background'].includes(name)) return;
   writeSettings({ ...readSettings(), [name]: Boolean(enabled) });
+  if (name === 'background') updateTray();
 });
 
 ipcMain.handle('open-project-page', () => shell.openExternal(PROJECT_URL));
