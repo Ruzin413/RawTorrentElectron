@@ -7,6 +7,7 @@ using TorServices.Data;
 using TorServices.Network;
 using TorServices.DHT;
 using TorServices.Parser;
+using TorServices.Seeding;
 
 
 namespace TorServices.Services;
@@ -28,27 +29,32 @@ public class TorrentService
     private readonly object _lock = new();
     private readonly CsvDataStore _store;
     private readonly string _metadataDir;
+    public SeedManager Seeds { get; }
 
     public TorrentService(CsvDataStore store)
     {
         _store = store;
         _metadataDir = Path.Combine(AppPaths.DataDir, "Metadata");
         Directory.CreateDirectory(_metadataDir);
+        Seeds = new SeedManager(_store, _metadataDir, new SeedHistory(Path.Combine(AppPaths.DataDir, "seeding_history.json")));
+        // The app remembers the user's choice and passes it on at startup
+        if (Environment.GetEnvironmentVariable("RAWTORRENT_SEEDING") == "1") Seeds.SetEnabled(true);
 
         LoadFromStore();
         StartBackgroundMonitor();
-        UpnpService.ForwardPort(6881, "RawTorrent").FireAndForget("UPnP Port Forwarding");
+        if (AppPaths.PeerPort == AppPaths.DefaultPeerPort)
+            UpnpService.ForwardPort(AppPaths.PeerPort, "RawTorrent").FireAndForget("UPnP Port Forwarding");
         
         // Incoming peers / LSD are optional: a busy port or missing multicast
         // route must not take the whole service down.
         try
         {
-            var listener = new PeerListener(6881, OnIncomingConnection);
+            var listener = new PeerListener(AppPaths.PeerPort, OnIncomingConnection, Seeds.TryServeIncomingAsync);
             listener.Start();
         }
         catch (Exception ex)
         {
-            AppLogger.LogError("PEER LISTENER", ex, "Incoming peer connections disabled (port 6881 unavailable?)");
+            AppLogger.LogError("PEER LISTENER", ex, "Incoming peer connections disabled (peer port unavailable?)");
         }
 
         try
@@ -190,6 +196,15 @@ public class TorrentService
             }
         }
 
+        foreach (var t in activeList)
+        {
+            if (!Seeds.IsSeeding(t.Id, out var rate, out var uploaded, out var peers)) continue;
+            t.Seeding = true;
+            t.UploadSpeed = rate;
+            t.Uploaded = uploaded;
+            t.ActivePeers = peers;
+        }
+
         return activeList;
     }
 
@@ -231,6 +246,11 @@ public class TorrentService
     {
         outputDir = AppPaths.ResolveOutputDir(outputDir);
         var controller = new TorrentController { TorrentPath = path, OutputDir = outputDir, ClientId = clientId };
+
+        // Our own copy, so the torrent can still be seeded after the user deletes the .torrent file
+        try { File.Copy(path, Path.Combine(_metadataDir, controller.Id + ".torrent"), overwrite: true); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException) { }
+
         _controllers[controller.Id] = controller;
         
         SaveToStore(controller);
@@ -393,6 +413,8 @@ public class TorrentService
         string? outputDir = null;
         string? name = null;
         TorrentController? controller = null;
+
+        Seeds.Remove(id);
 
         if (_controllers.TryGetValue(id, out controller))
         {

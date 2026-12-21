@@ -3,6 +3,7 @@ const path = require('path');
 const fs = require('fs');
 const net = require('net');
 const { spawn } = require('child_process');
+const { isThemeSetting, resolveTheme } = require('./themes');
 
 let mainWindow;
 let backendProcess;
@@ -26,8 +27,7 @@ if (!gotTheLock) {
   });
 }
 
-// ─── Settings (theme) ───
-const THEMES = ['light', 'dark', 'system'];
+// ─── Settings ───
 const PROJECT_URL = 'https://github.com/Ruzin413/RawTorrentDesktop';
 
 function settingsPath() {
@@ -50,40 +50,56 @@ function writeSettings(settings) {
   }
 }
 
-// Colors matching the toolbar (--bg-surface) in each theme
-function themeColors() {
-  return nativeTheme.shouldUseDarkColors
-    ? { overlay: '#0f172a', symbol: '#cbd5e1', background: '#0b1120' }
-    : { overlay: '#ffffff', symbol: '#475569', background: '#f8fafc' };
+// 1px shorter than the toolbar, so the toolbar's border stays visible under the window buttons
+const TITLEBAR_HEIGHT = 55;
+
+function themeSetting() {
+  const { theme } = readSettings();
+  return isThemeSetting(theme) ? theme : 'light';
 }
 
-nativeTheme.on('updated', () => {
+function currentTheme() {
+  return resolveTheme(themeSetting(), nativeTheme.shouldUseDarkColors);
+}
+
+// Native parts (menus, dialogs, scrollbars) only know light and dark
+function applyNativeTheme() {
+  const setting = themeSetting();
+  nativeTheme.themeSource = setting === 'system' ? 'system' : (currentTheme().dark ? 'dark' : 'light');
+}
+
+function updateWindowTheme() {
   if (!mainWindow || mainWindow.isDestroyed()) return;
-  const colors = themeColors();
-  mainWindow.setBackgroundColor(colors.background);
+  const { id, colors } = currentTheme();
+  mainWindow.setBackgroundColor(colors.bg);
   if (process.platform !== 'linux') {
-    mainWindow.setTitleBarOverlay({ color: colors.overlay, symbolColor: colors.symbol, height: 52 });
+    mainWindow.setTitleBarOverlay({ color: colors.bg, symbolColor: colors.text2, height: TITLEBAR_HEIGHT });
   }
-});
+  mainWindow.webContents.send('theme-changed', id);
+}
+
+nativeTheme.on('updated', updateWindowTheme);
 
 function createWindow() {
-  const colors = themeColors();
+  const { colors } = currentTheme();
   // Linux window managers don't render the titlebar overlay controls, so keep the native frame there
   const titleBarOptions = process.platform === 'linux' ? {} : {
     titleBarStyle: 'hidden',
     titleBarOverlay: {
-      color: colors.overlay,
-      symbolColor: colors.symbol,
-      height: 52
+      color: colors.bg,
+      symbolColor: colors.text2,
+      height: TITLEBAR_HEIGHT
     }
   };
 
   mainWindow = new BrowserWindow({
-    width: 1000,
-    height: 700,
-    title: "RawTorrent Engine",
+    width: 1120,
+    height: 740,
+    minWidth: 860,
+    minHeight: 540,
+    title: 'RawTorrent',
     icon: path.join(__dirname, 'build/installer/icon.png'),
-    backgroundColor: colors.background,
+    backgroundColor: colors.bg,
     autoHideMenuBar: true,
     webPreferences: {
       nodeIntegration: true,
@@ -96,10 +112,10 @@ function createWindow() {
   loadApp();
 }
 
-// The renderer reads the backend port and default download dir from the query string
+// The renderer reads the backend port, default download dir and theme from the query string
 function loadApp() {
   mainWindow.loadFile('index.html', {
-    query: { port: String(backendPort), downloadsDir: app.getPath('downloads') }
+    query: { port: String(backendPort), downloadsDir: app.getPath('downloads'), theme: currentTheme().id }
   });
 }
 
@@ -168,7 +184,9 @@ function startBackend() {
       ...process.env,
       ASPNETCORE_URLS: `http://127.0.0.1:${backendPort}`,
       RAWTORRENT_PORT: String(backendPort),
-      RAWTORRENT_PARENT_PID: String(process.pid)
+      RAWTORRENT_PARENT_PID: String(process.pid),
+      RAWTORRENT_BUFFERBLOAT: readSettings().bufferbloat ? '1' : '0',
+      RAWTORRENT_SEEDING: readSettings().seeding ? '1' : '0'
     },
     windowsHide: true
   });
@@ -212,8 +230,7 @@ app.whenReady().then(async () => {
   if (!gotTheLock) return;
   app.setName('RawTorrent');
   if (app.isPackaged) app.setAsDefaultProtocolClient('magnet');
-  const { theme } = readSettings();
-  nativeTheme.themeSource = THEMES.includes(theme) ? theme : 'light';
+  applyNativeTheme();
   backendPort = await findFreePort(5000);
   startBackend();
   createWindow();
@@ -247,14 +264,23 @@ ipcMain.handle('open-directory-dialog', async (event, options) => {
 });
 
 ipcMain.handle('get-settings', () => ({
-  theme: nativeTheme.themeSource,
+  theme: themeSetting(),
+  bufferbloat: Boolean(readSettings().bufferbloat),
+  seeding: Boolean(readSettings().seeding),
   version: app.getVersion()
 }));
 
 ipcMain.handle('set-theme', (event, theme) => {
-  if (!THEMES.includes(theme)) return;
-  nativeTheme.themeSource = theme;
+  if (!isThemeSetting(theme)) return;
   writeSettings({ ...readSettings(), theme });
+  applyNativeTheme();
+  updateWindowTheme();
+});
+
+// Remembers the choice; the renderer switches the running backend, startBackend() covers the next start
+ipcMain.handle('set-option', (event, name, enabled) => {
+  if (!['seeding', 'bufferbloat'].includes(name)) return;
+  writeSettings({ ...readSettings(), [name]: Boolean(enabled) });
 });
 
 ipcMain.handle('open-project-page', () => shell.openExternal(PROJECT_URL));

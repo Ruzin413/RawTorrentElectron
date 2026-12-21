@@ -4,8 +4,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RawTorrent Engine</title>
+    <title>RawTorrent</title>
     <link rel="stylesheet" href="style.css">
+    <script>
+        // Set before the first paint, so the window never flashes in another theme
+        require('./themes').applyTheme(new URLSearchParams(location.search).get('theme'), document.documentElement);
+    </script>
 </head>
 
 <body>
@@ -14,52 +18,80 @@
         <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol>
         <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 17V3"/><path d="m6 11 6 6 6-6"/><path d="M19 21H5"/></symbol>
         <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
-        <symbol id="i-file-plus" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M9 15h6"/><path d="M12 18v-6"/></symbol>
         <symbol id="i-magnet" viewBox="0 0 24 24"><path d="m6 15-4-4 6.75-6.77a7.79 7.79 0 0 1 11 11L13 22l-4-4 6.39-6.36a2.14 2.14 0 0 0-3-3L6 15"/><path d="m5 8 4 4"/><path d="m12 15 4 4"/></symbol>
         <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 6 3.5z"/></symbol>
-        <symbol id="i-stop" viewBox="0 0 24 24"><rect width="14" height="14" x="5" y="5" rx="2"/></symbol>
         <symbol id="i-pause" viewBox="0 0 24 24"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></symbol>
-        <symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.17a2 2 0 0 0-.59-1.42L12 12l-4.41 4.41A2 2 0 0 0 7 17.83V22"/><path d="M7 2v4.17a2 2 0 0 0 .59 1.42L12 12l4.41-4.41A2 2 0 0 0 17 6.17V2"/></symbol>
         <symbol id="i-folder-open" viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></symbol>
         <symbol id="i-minus-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/></symbol>
         <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></symbol>
         <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
-        <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
-        <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
         <symbol id="i-monitor" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+        <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></symbol>
+        <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 6v8"/><path d="M12 18h.01"/></symbol>
+        <symbol id="i-tick" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+        <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M12 4v15"/><path d="m6 13 6 6 6-6"/></symbol>
+        <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 20V5"/><path d="m6 11 6-6 6 6"/></symbol>
+        <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m7 15 4-5 4 3 5-7"/></symbol>
         <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
         <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
     </svg>
     <div class="app-container">
-        <!-- Sidebar -->
         <aside class="sidebar">
             <div class="sidebar-header">
-                <div class="logo">
-                    <img class="logo-icon" src="build/icons/128x128.png" alt="">
-                    <span class="logo-text">RawTorrent</span>
-                </div>
+                <img class="logo-icon" src="build/icons/128x128.png" alt="">
+                <span class="logo-text">RawTorrent</span>
             </div>
-            <nav class="nav-menu">
-                <div class="nav-group">
-                    <span class="nav-group-title">Torrents</span>
-                    <button class="nav-item active" data-tab="all">
-                        <svg class="ico icon"><use href="#i-layers"/></svg> All
-                    </button>
-                    <button class="nav-item" data-tab="downloading">
-                        <svg class="ico icon"><use href="#i-download"/></svg> Downloading
-                    </button>
-                    <button class="nav-item" data-tab="completed">
-                        <svg class="ico icon"><use href="#i-check"/></svg> Completed
-                    </button>
-                </div>
+            <nav class="nav-menu" aria-label="Filter torrents">
+                <button class="nav-item active" data-tab="all">
+                    <svg class="ico"><use href="#i-layers"/></svg>
+                    <span class="nav-label">All torrents</span><span class="nav-count"></span>
+                </button>
+                <button class="nav-item" data-tab="downloading">
+                    <svg class="ico"><use href="#i-download"/></svg>
+                    <span class="nav-label">Downloading</span><span class="nav-count"></span>
+                </button>
+                <button class="nav-item" data-tab="completed">
+                    <svg class="ico"><use href="#i-check"/></svg>
+                    <span class="nav-label">Completed</span><span class="nav-count"></span>
+                </button>
             </nav>
             <div class="sidebar-footer">
+                <div class="total-speed">
+                    <span class="total-speed-label">Download speed</span>
+                    <span class="total-speed-value" id="total-speed">0 B/s</span>
+                </div>
+                <div class="switches">
+                    <div class="switch-row">
+                        <button class="switch-btn" data-option="seeding" role="switch" aria-checked="false"
+                            title="Share finished torrents with other people">
+                            <span class="switch-text">
+                                <span class="switch-name">Seeding</span>
+                                <span class="switch-state">Off</span>
+                            </span>
+                            <span class="switch"></span>
+                        </button>
+                        <button id="activity-btn" class="icon-btn" title="Seeding activity" aria-label="Seeding activity">
+                            <svg class="ico"><use href="#i-chart"/></svg>
+                        </button>
+                    </div>
+                    <div class="switch-row">
+                        <button class="switch-btn" data-option="bufferbloat" role="switch" aria-checked="false"
+                            title="Keeps games, calls and browsing responsive while you download">
+                            <span class="switch-text">
+                                <span class="switch-name">Bufferbloat control</span>
+                                <span class="switch-state">Off</span>
+                            </span>
+                            <span class="switch"></span>
+                        </button>
+                    </div>
+                </div>
                 <div class="footer-row">
                     <div class="status-indicator">
-                        <span class="status-dot online"></span>
-                        <span class="engine-status">Engine: Connected</span>
+                        <span class="status-dot"></span>
+                        <span class="engine-status">Starting engine…</span>
                     </div>
-                    <button id="settings-btn" class="icon-btn" title="Settings">
+                    <button id="settings-btn" class="icon-btn" title="Settings" aria-label="Settings">
                         <svg class="ico"><use href="#i-settings"/></svg>
                     </button>
                 </div>
@@ -67,138 +99,209 @@
         </aside>
 
         <main class="content">
-            <!-- Toolbar -->
             <header class="toolbar">
-                <div class="toolbar-group">
-                    <button id="add-torrent-btn" class="tool-btn" title="Add Torrent File">
-                        <svg class="ico tool-icon"><use href="#i-file-plus"/></svg> Add Torrent
-                    </button>
-                    <button id="add-magnet-btn" class="tool-btn" title="Add Torrent from URL">
-                        <svg class="ico tool-icon"><use href="#i-magnet"/></svg> Add Magnet
-                    </button>
-                </div>
-                <div class="toolbar-spacer"></div>
+                <h1 id="page-title">All torrents</h1>
                 <div class="search-box">
-                    <input type="text" placeholder="Search torrents…">
+                    <svg class="ico"><use href="#i-search"/></svg>
+                    <input type="text" placeholder="Search" aria-label="Search torrents" spellcheck="false">
                 </div>
+                <button id="add-magnet-btn" class="btn btn-secondary">
+                    <svg class="ico"><use href="#i-magnet"/></svg> Magnet link
+                </button>
+                <button id="add-torrent-btn" class="btn btn-primary">
+                    <svg class="ico"><use href="#i-plus"/></svg> Add torrent
+                </button>
             </header>
 
-            <!-- Context Menu -->
-            <div id="context-menu" class="context-menu">
-                <button class="ctx-item" data-action="resume"><svg class="ico ctx-icon"><use href="#i-play"/></svg> Resume</button>
-                <button class="ctx-item" data-action="stop"><svg class="ico ctx-icon"><use href="#i-stop"/></svg> Stop</button>
-                <div class="ctx-divider"></div>
-                <button class="ctx-item" data-action="open-folder"><svg class="ico ctx-icon"><use href="#i-folder-open"/></svg> Open Folder</button>
-                <div class="ctx-divider"></div>
-                <button class="ctx-item" data-action="remove"><svg class="ico ctx-icon"><use href="#i-minus-circle"/></svg> Remove</button>
-                <button class="ctx-item ctx-danger" data-action="remove-data"><svg class="ico ctx-icon"><use href="#i-trash"/></svg> Remove with Data</button>
-            </div>
-
-            <!-- Table -->
             <div class="table-container">
                 <table class="torrent-table">
                     <thead>
                         <tr>
                             <th class="col-name">Name</th>
                             <th class="col-status">Status</th>
-                            <th class="col-size">Size</th>
-                            <th class="col-progress">Done</th>
-                            <th class="col-peers">Peers</th>
+                            <th class="col-num col-progress">Done</th>
+                            <th class="col-num col-speed">Speed</th>
+                            <th class="col-num col-eta">Time left</th>
+                            <th class="col-num col-peers">Peers</th>
                         </tr>
                     </thead>
                     <tbody id="torrent-list"></tbody>
                 </table>
-                <div id="empty-state" class="empty-state" style="display: none;">
-                    <svg class="ico empty-icon"><use href="#i-folder-open"/></svg>
-                    <p>No torrents to display.</p>
+                <div id="empty-state" class="empty-state" hidden>
+                    <img class="empty-logo" src="build/icons/256x256.png" alt="">
+                    <h2 id="empty-title"></h2>
+                    <p id="empty-text"></p>
                 </div>
             </div>
 
-            <!-- Details Pane -->
-            <div class="details-pane">
-                <div class="details-tabs">
-                    <button class="details-tab active">General</button>
-                </div>
-                <div class="details-content" id="details-content">
-                    <div class="info-grid">
-                        <div class="info-item"><span class="label">Time Elapsed:</span> <span class="val">--</span>
-                        </div>
-                        <div class="info-item"><span class="label">Remaining:</span> <span class="val">--</span></div>
-                        <div class="info-item"><span class="label">Downloaded:</span> <span class="val">--</span></div>
-                        <div class="info-item"><span class="label">Uploaded:</span> <span class="val">--</span></div>
+            <section class="details" id="details" aria-label="Selected torrent" hidden>
+                <div class="details-head">
+                    <div class="details-title">
+                        <h2 id="d-name"></h2>
+                        <p id="d-location"></p>
                     </div>
+                    <button class="btn btn-secondary" id="d-toggle"></button>
+                    <button class="btn btn-secondary" id="d-folder">
+                        <svg class="ico"><use href="#i-folder-open"/></svg> Open folder
+                    </button>
+                    <button class="btn btn-secondary btn-icon" id="d-remove" title="Remove" aria-label="Remove">
+                        <svg class="ico"><use href="#i-trash"/></svg>
+                    </button>
                 </div>
-            </div>
+                <div class="details-bar"><div class="details-fill" id="d-fill"></div></div>
+                <dl class="stats">
+                    <div><dt>Status</dt><dd id="d-status"></dd></div>
+                    <div><dt>Downloaded</dt><dd id="d-downloaded"></dd></div>
+                    <div><dt>Remaining</dt><dd id="d-remaining"></dd></div>
+                    <div><dt>Speed</dt><dd id="d-speed"></dd></div>
+                    <div><dt id="d-eta-label">Time left</dt><dd id="d-eta"></dd></div>
+                    <div><dt>Peers</dt><dd id="d-peers"></dd></div>
+                    <div><dt>Pieces</dt><dd id="d-pieces"></dd></div>
+                </dl>
+            </section>
         </main>
     </div>
 
-    <!-- Magnet Modal -->
+    <!-- Context menu -->
+    <div id="context-menu" class="context-menu">
+        <button class="ctx-item" data-action="resume"><svg class="ico"><use href="#i-play"/></svg> Resume</button>
+        <button class="ctx-item" data-action="stop"><svg class="ico"><use href="#i-pause"/></svg> Stop</button>
+        <button class="ctx-item" data-action="open-folder"><svg class="ico"><use href="#i-folder-open"/></svg> Open folder</button>
+        <div class="ctx-divider"></div>
+        <button class="ctx-item" data-action="remove"><svg class="ico"><use href="#i-minus-circle"/></svg> Remove from list</button>
+        <button class="ctx-item ctx-danger" data-action="remove-data"><svg class="ico"><use href="#i-trash"/></svg> Remove and delete files</button>
+    </div>
+
     <div id="modal-overlay" class="modal-overlay"></div>
-    <div id="magnet-modal" class="modal">
+
+    <!-- Magnet link -->
+    <div id="magnet-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="magnet-title">
         <div class="modal-header">
-            <h3>Add Torrent from URL</h3>
-            <button class="close-modal" title="Close"><svg class="ico"><use href="#i-x"/></svg></button>
+            <h3 id="magnet-title">Add magnet link</h3>
+            <button class="icon-btn close-modal" title="Close" aria-label="Close"><svg class="ico"><use href="#i-x"/></svg></button>
         </div>
         <div class="modal-body">
             <div class="form-group">
-                <label for="magnet-uri">Magnet Link or InfoHash</label>
-                <input type="text" id="magnet-uri" placeholder="magnet:?xt=urn:btih:…">
+                <label for="magnet-uri">Magnet link</label>
+                <input type="text" id="magnet-uri" placeholder="magnet:?xt=urn:btih:…" spellcheck="false">
             </div>
             <div class="form-group">
-                <label for="output-dir">Download Location</label>
+                <label for="output-dir">Save to</label>
                 <div class="input-group">
-                    <input type="text" id="output-dir" placeholder="Choose a download folder">
+                    <input type="text" id="output-dir" placeholder="Choose a folder" spellcheck="false">
                     <button id="browse-dir-btn" class="btn btn-secondary">Browse…</button>
                 </div>
             </div>
         </div>
         <div class="modal-footer">
             <button class="btn btn-secondary close-modal">Cancel</button>
-            <button id="submit-magnet" class="btn btn-primary">Add Torrent</button>
+            <button id="submit-magnet" class="btn btn-primary">Add torrent</button>
         </div>
     </div>
 
-    <!-- Settings Modal -->
-    <div id="settings-modal" class="modal">
+    <!-- Settings -->
+    <div id="settings-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
         <div class="modal-header">
-            <h3>Settings</h3>
-            <button class="close-modal" title="Close"><svg class="ico"><use href="#i-x"/></svg></button>
+            <h3 id="settings-title">Settings</h3>
+            <button class="icon-btn close-modal" title="Close" aria-label="Close"><svg class="ico"><use href="#i-x"/></svg></button>
         </div>
         <div class="modal-body">
             <div class="form-group">
-                <span class="form-label">Appearance</span>
-                <div class="theme-options" role="radiogroup" aria-label="Theme">
-                    <button class="theme-option" role="radio" data-theme="light">
-                        <svg class="ico"><use href="#i-sun"/></svg>
-                        <span>Light</span>
-                    </button>
-                    <button class="theme-option" role="radio" data-theme="dark">
-                        <svg class="ico"><use href="#i-moon"/></svg>
-                        <span>Dark</span>
-                    </button>
-                    <button class="theme-option" role="radio" data-theme="system">
-                        <svg class="ico"><use href="#i-monitor"/></svg>
-                        <span>System</span>
-                    </button>
+                <span class="form-label">Theme</span>
+                <div id="theme-options" class="theme-options" role="radiogroup" aria-label="Theme"></div>
+            </div>
+            <div class="setting-rows">
+            <button class="setting-row" data-option="seeding" role="switch" aria-checked="false">
+                <span>
+                    <span class="setting-name">Seeding</span>
+                    <span class="setting-help">Shares your finished torrents with other people. Uses your upload bandwidth, and they can see your IP address, just like while you download.</span>
+                </span>
+                <span class="switch"></span>
+            </button>
+            <button class="setting-row" data-option="bufferbloat" role="switch" aria-checked="false">
+                <span>
+                    <span class="setting-name">Bufferbloat control</span>
+                    <span class="setting-help">Keeps games, calls and browsing responsive by easing off when downloads or seeding cause lag. Transfers may be slightly slower. Checks your latency by pinging 1.1.1.1 while it is on.</span>
+                </span>
+                <span class="switch"></span>
+            </button>
+            </div>
+            <div class="about">
+                <img class="logo-icon" src="build/icons/128x128.png" alt="">
+                <div class="about-text">
+                    <div class="about-name">RawTorrent <span id="app-version" class="about-version"></span></div>
+                    <div class="about-credit">Developed by Rujin Manandhar</div>
+                </div>
+                <button id="project-link" class="btn btn-secondary" title="Open the project on GitHub">
+                    GitHub <svg class="ico"><use href="#i-external"/></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Seeding activity -->
+    <div id="activity-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="activity-title">
+        <div class="modal-header">
+            <h3 id="activity-title">Seeding activity</h3>
+            <button class="icon-btn close-modal" title="Close" aria-label="Close"><svg class="ico"><use href="#i-x"/></svg></button>
+        </div>
+        <div class="modal-body">
+            <dl class="stats activity-stats">
+                <div><dt>Uploading now</dt><dd id="a-speed">0 B/s</dd></div>
+                <div><dt>Connected now</dt><dd id="a-now">0</dd></div>
+                <div><dt>People helped</dt><dd id="a-people">0</dd></div>
+                <div><dt>Uploaded in total</dt><dd id="a-total">0 B</dd></div>
+            </dl>
+            <div>
+                <div class="section-head">
+                    <h4>Upload speed</h4>
+                    <div class="segmented">
+                        <button data-range="hour" aria-pressed="true">Last hour</button>
+                        <button data-range="day" aria-pressed="false">Last 24 hours</button>
+                    </div>
+                </div>
+                <div class="chart">
+                    <svg id="activity-chart" role="img" tabindex="0"></svg>
+                    <p id="activity-empty" class="chart-empty"></p>
+                    <div id="activity-tooltip" class="chart-tooltip" hidden>
+                        <strong></strong>
+                        <span class="tip-peers"></span>
+                        <span class="tip-time"></span>
+                    </div>
                 </div>
             </div>
-            <div class="form-group">
-                <span class="form-label">About</span>
-                <div class="about-card">
-                    <img class="logo-icon" src="build/icons/128x128.png" alt="">
-                    <div class="about-text">
-                        <div class="about-name">RawTorrent <span id="app-version" class="about-version"></span></div>
-                        <div class="about-credit">Developed by Rujin Manandhar</div>
+            <div>
+                <div class="section-head" id="activity-list-head">
+                    <div class="segmented">
+                        <button data-list="peers" aria-pressed="true">Who downloaded</button>
+                        <button data-list="pieces" aria-pressed="false">Pieces sent</button>
                     </div>
-                    <button id="project-link" class="btn btn-secondary" title="Open the project on GitHub">
-                        GitHub <svg class="ico"><use href="#i-external"/></svg>
-                    </button>
+                    <button id="activity-clear" class="btn btn-secondary">Clear history</button>
                 </div>
+                <div class="activity-table" id="activity-peers">
+                    <table>
+                        <thead><tr>
+                            <th class="w-address">Address</th><th class="w-client">App</th><th>Torrent</th>
+                            <th class="col-num w-pieces">Pieces</th><th class="col-num w-size">Uploaded</th><th class="col-num w-seen">Last seen</th>
+                        </tr></thead>
+                        <tbody id="activity-peer-rows"></tbody>
+                    </table>
+                </div>
+                <div class="activity-table" id="activity-pieces" hidden>
+                    <table>
+                        <thead><tr>
+                            <th class="w-time">Time</th><th class="w-address">Address</th><th>Torrent</th><th class="col-num w-size">Piece</th>
+                        </tr></thead>
+                        <tbody id="activity-piece-rows"></tbody>
+                    </table>
+                </div>
+                <p id="activity-no-peers" class="activity-none">Nobody has downloaded from you yet. When seeding is on, everyone who does is listed here with the pieces they took.</p>
             </div>
         </div>
     </div>
 
     <script src="renderer.js"></script>
+    <script src="seeding.js"></script>
 </body>
 
 </html>

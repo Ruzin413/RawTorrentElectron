@@ -16,6 +16,12 @@ public static class AppPaths
     public static readonly string DataDir = ResolveDataDir();
     public static readonly string DefaultDownloadDir = ResolveDefaultDownloadDir();
 
+    /// <summary>Port other peers connect to. Another port is meant for running a second copy side by side.</summary>
+    public const int DefaultPeerPort = 6881;
+    public static readonly int PeerPort =
+        int.TryParse(Environment.GetEnvironmentVariable("RAWTORRENT_PEER_PORT"), out var port) && port is > 0 and <= 65535
+            ? port : DefaultPeerPort;
+
     private static string ResolveDataDir()
     {
         var dir = Environment.GetEnvironmentVariable("RAWTORRENT_DATA_DIR");
@@ -155,6 +161,10 @@ class Program
         AppLogger.Log("STARTUP", $"Data directory: {AppPaths.DataDir}");
 
         StartParentWatchdog();
+
+        // The app remembers the user's choice and passes it on at startup
+        if (Environment.GetEnvironmentVariable("RAWTORRENT_BUFFERBLOAT") == "1")
+            TorServices.Network.BufferbloatControl.SetAllEnabled(true);
 
         try
         {

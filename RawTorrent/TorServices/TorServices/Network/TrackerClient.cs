@@ -12,14 +12,15 @@ public class TrackerClient
 {
     private readonly HttpClient _client = new();
 
-    public async Task<List<string>> GetPeers(string announceUrl, byte[] infoHash, long size, string peerId)
+    /// <param name="stopping">Tells the tracker that we no longer take part in this torrent.</param>
+    public async Task<List<string>> GetPeers(string announceUrl, byte[] infoHash, long size, string peerId, long uploaded = 0, bool stopping = false)
     {
         if (announceUrl.StartsWith("udp://"))
         {
-            return await GetUdpPeers(announceUrl, infoHash, size, peerId);
+            return await GetUdpPeers(announceUrl, infoHash, size, peerId, uploaded, stopping);
         }
 
-        string url = $"{announceUrl}?info_hash={ToHex(infoHash)}&peer_id={peerId}&port=6881&uploaded=0&downloaded=0&left={size}&compact=1";
+        string url = $"{announceUrl}?info_hash={ToHex(infoHash)}&peer_id={peerId}&port={AppPaths.PeerPort}&uploaded={uploaded}&downloaded=0&left={size}&compact=1{(stopping ? "&event=stopped" : "")}";
 
         try
         {
@@ -41,7 +42,7 @@ public class TrackerClient
         return new List<string>();
     }
 
-    private async Task<List<string>> GetUdpPeers(string announceUrl, byte[] infoHash, long size, string peerId)
+    private async Task<List<string>> GetUdpPeers(string announceUrl, byte[] infoHash, long size, string peerId, long uploaded, bool stopping)
     {
         try
         {
@@ -80,14 +81,14 @@ public class TrackerClient
             byte[] pidBytes = Encoding.ASCII.GetBytes(peerId.PadRight(20, ' '));
             Buffer.BlockCopy(pidBytes, 0, annReq, 36, 20);
 
-            WriteInt64(annReq, 56, 0); // uploaded
+            WriteInt64(annReq, 56, 0); // downloaded
             WriteInt64(annReq, 64, size); // left
-            WriteInt64(annReq, 72, 0); // downloaded
-            WriteInt32(annReq, 80, 2); // event (started)
+            WriteInt64(annReq, 72, uploaded);
+            WriteInt32(annReq, 80, stopping ? 3 : 2); // event (stopped / started)
             WriteInt32(annReq, 84, 0); // IP
             WriteInt32(annReq, 88, rnd.Next()); // key
             WriteInt32(annReq, 92, -1); // num want
-            WriteInt16(annReq, 96, 6881); // port
+            WriteInt16(annReq, 96, (short)AppPaths.PeerPort);
 
             await udp.SendAsync(annReq, annReq.Length, uri.Host, uri.Port);
 

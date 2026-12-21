@@ -11,12 +11,15 @@ public class PeerListener
 {
     private readonly TcpListener _listener;
     private readonly Func<byte[], PeerSession, Task> _onNewConnection;
+    private readonly Func<byte[], TcpClient, Task<bool>> _tryServe;
     private bool _running = false;
 
-    public PeerListener(int port, Func<byte[], PeerSession, Task> onNewConnection)
+    /// <param name="tryServe">Gets the handshake first; returns true if the peer was served as a seed.</param>
+    public PeerListener(int port, Func<byte[], PeerSession, Task> onNewConnection, Func<byte[], TcpClient, Task<bool>> tryServe)
     {
         _listener = new TcpListener(IPAddress.Any, port);
         _onNewConnection = onNewConnection;
+        _tryServe = tryServe;
     }
 
     public void Start()
@@ -63,6 +66,8 @@ public class PeerListener
             }
 
             if (handshake[0] != 19) return; // Not a BitTorrent handshake
+
+            if (await _tryServe(handshake, client)) return;
 
             byte[] infoHash = new byte[20];
             Buffer.BlockCopy(handshake, 28, infoHash, 0, 20);

@@ -89,9 +89,12 @@ jobs:
 
       - name: Check JavaScript syntax
         run: |
-          for f in main.js renderer.js scripts/*.js; do
+          for f in main.js renderer.js seeding.js themes.js scripts/*.js; do
             node --check "$f"
           done
+
+      - name: Check theme text contrast
+        run: node scripts/check-themes.js
 
       - name: Build .NET backend
         run: dotnet build RawTorrent/TorServices/TorServices/TorServices.csproj -c Release

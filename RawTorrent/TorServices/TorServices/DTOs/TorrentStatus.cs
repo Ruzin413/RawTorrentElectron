@@ -12,4 +12,7 @@ public class TorrentStatus
     public int TotalPieces { get; set; }
     public string? ClientId { get; set; }
     public string? OutputDir { get; set; }
+    public bool Seeding { get; set; }
+    public long UploadSpeed { get; set; }
+    public long Uploaded { get; set; }
 }

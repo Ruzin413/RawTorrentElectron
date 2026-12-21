@@ -30,6 +30,8 @@
     "files": [
       "main.js",
       "renderer.js",
+      "seeding.js",
+      "themes.js",
       "index.html",
       "style.css",
       "package.json",

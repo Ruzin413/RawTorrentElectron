@@ -127,6 +127,9 @@ public class PeerSession : IDisposable
             while (blocks.Count < 60 && requested < length)
             {
                 int bLen = Math.Min(BlockSize, length - requested);
+                // Waiting for budget only while nothing is in flight keeps it out of the block timeout below
+                if (blocks.Count == 0) await BufferbloatControl.Download.WaitAsync(bLen, token);
+                else if (!BufferbloatControl.Download.TryAcquire(bLen)) break;
                 blocks.Add(RequestBlockAsync(index, requested, bLen, token));
                 requested += bLen;
             }
@@ -200,6 +203,7 @@ public class PeerSession : IDisposable
                         for (int i = 0; i < bf.Length; i++) _bitfield.SetPiece(i, bf.HasPiece(i));
                         break;
                     case PeerMessage.Piece:
+                        BufferbloatControl.Download.OnTransferred(payload.Length);
                         int idx = (payload[0] << 24) | (payload[1] << 16) | (payload[2] << 8) | payload[3];
                         int beg = (payload[4] << 24) | (payload[5] << 16) | (payload[6] << 8) | payload[7];
                         if (_pendingBlocks.TryRemove((idx, beg), out var tcs))
