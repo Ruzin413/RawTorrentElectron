@@ -202,21 +202,7 @@ body {
 .logo-icon {
     width: 30px;
     height: 30px;
-    background: linear-gradient(135deg, var(--blue-500), var(--blue-700));
-    border-radius: var(--radius-md);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #ffffff;
     flex-shrink: 0;
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
-}
-
-.logo-icon .ico {
-    width: 16px;
-    height: 16px;
-    fill: currentColor;
-    stroke-width: 1.5;
 }
 
 .logo-text {

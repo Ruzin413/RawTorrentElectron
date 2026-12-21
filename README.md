@@ -63,14 +63,14 @@ Building needs the [.NET 10 SDK](https://dotnet.microsoft.com/download) and Node
 AppImage and `.deb` packages can't be built natively on Windows, so `build:linux:wsl` syncs the project into a WSL distro (default `Ubuntu-24.04`, which needs `node`, `dotnet` and `rsync`), builds it there, and copies the packages back.
 
 ### CI/CD
-The GitHub Actions pipeline (`.github/workflows/ci-cd.yml`) runs on every push to `main` and every pull request. It checks the code, builds the .NET backend, and packages the Windows installer plus the Linux AppImage and `.deb`. The installers are attached to each run as downloadable artifacts.
+The GitHub Actions pipeline (`.github/workflows/ci-cd.yml`) runs on every pull request and every push to `main` (except pushes that only change Markdown files). It checks the code, builds the .NET backend, and packages the Windows installer plus the Linux AppImage and `.deb`. The installers are attached to each run as downloadable artifacts.
 
-To publish a release, push a version tag. The pipeline builds the installers and publishes them as a GitHub Release:
-```bash
-git tag v1.0.1
-git push origin v1.0.1
-```
-The tag sets the app version. Tags with a suffix (e.g. `v1.1.0-beta.1`) are published as pre-releases. You can also start the pipeline by hand from the Actions tab (**CI/CD** → Run workflow); that never publishes a release.
+Every push to `main` also publishes a GitHub Release with the installers. The version goes up by itself: the pipeline takes the latest `vX.Y.Z` tag and raises the last number (`v1.0.0` → `v1.0.1`). The new version is recorded as a git tag, not written back to `package.json`.
+
+- **Minor or major release**: set a higher `version` in `package.json` (e.g. `1.1.0`) and push; that version is used as is.
+- **Pre-release**: push a tag with a suffix, e.g. `git tag v1.1.0-beta.1 && git push origin v1.1.0-beta.1`.
+
+You can also start the pipeline by hand from the Actions tab (**CI/CD** → Run workflow); that never publishes a release.
 
 ##  Tech Stack
 
